@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Mon Coin Histoires — Locale</title>
+    <style>
+        /* Reset + font */
+        * { box-sizing: border-box; margin:0; padding:0; font-family: "Segoe UI", Roboto, Arial, sans-serif; }
+        body { background: linear-gradient(135deg,#0f2027,#2c5364); color:#fff; min-height:100vh; display:flex; justify-content:center; padding:30px 12px; }
+
+        /* Container */
+        .app {
+            width:100%;
+            max-width:1100px;
+            background: rgba(0,0,0,0.6);
+            border-radius:14px;
+            overflow:hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+            display:grid;
+            grid-template-columns: 300px 1fr;
+            gap: 0;
+        }
+
+        /* NAV */
+        nav {
+            grid-column: 1 / 2;
+            background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));
+            padding:22px;
+            border-right:1px solid rgba(255,255,255,0.04);
+            min-height: 480px;
+        }
+        .brand { font-weight:700; font-size:20px; margin-bottom:12px; display:flex; gap:8px; align-items:center;}
+        .brand .dot { width:10px; height:10px; background:#ff4b2b; border-radius:50%; display:inline-block; }
+
+        .nav-btn { display:block; width:100%; text-align:left; padding:10px 12px; margin:8px 0; border-radius:8px; color:#fff; text-decoration:none; cursor:pointer; border: none; background: transparent; transition: .18s; }
+        .nav-btn:hover { background: rgba(255,255,255,0.03); transform: translateX(6px); }
+
+        .upload-area { margin-top:18px; }
+        .bouton-primaire {
+            background: linear-gradient(135deg,#ff416c,#ff4b2b);
+            border:none; color:white; padding:10px 14px; border-radius:10px; cursor:pointer; width:100%;
+            font-weight:700; box-shadow: 0 8px 20px rgba(255,69,108,0.18);
+        }
+        .small { font-size:13px; opacity:0.9; margin-top:8px; }
+
+        /* Left list */
+        .list-title { margin-top:20px; font-size:13px; color:#ddd; opacity:0.9; }
+        .stories-list { margin-top:10px; max-height:52vh; overflow:auto; padding-right:6px; }
+        .story-item {
+            background: rgba(255,255,255,0.03);
+            padding:10px; border-radius:8px; margin-bottom:8px; cursor:pointer; display:flex; justify-content:space-between; gap:8px; align-items:flex-start;
+        }
+        .story-meta { max-width: 190px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+        .story-name { font-weight:700; font-size:14px; color:#fff; }
+        .story-time { font-size:12px; opacity:0.8; }
+
+        .story-actions { display:flex; gap:6px; align-items:center; }
+        .icon-btn { background:transparent; border:1px solid rgba(255,255,255,0.06); padding:6px; border-radius:8px; cursor:pointer; font-size:13px; color:#fff; }
+
+        /* Main content */
+        main.content {
+            grid-column: 2 / 3;
+            padding:28px;
+        }
+        header.top { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+        header h1 { font-size:22px; letter-spacing:0.4px; }
+        .search { background:rgba(255,255,255,0.03); padding:8px 10px; border-radius:10px; border:1px solid rgba(255,255,255,0.03); color:#fff; }
+        .controls { display:flex; gap:8px; align-items:center; }
+
+        .reader {
+            margin-top:18px;
+            background: rgba(255,255,255,0.04);
+            padding:18px;
+            border-radius:12px;
+            min-height:320px;
+            overflow:auto;
+            border:1px solid rgba(255,255,255,0.06);
+        }
+        .reader h2 { color:#ff4b2b; margin-bottom:8px; }
+        .reader pre { white-space: pre-wrap; line-height:1.6; font-size:15px; color:#fff; }
+
+        .empty { opacity:0.8; font-style:italic; text-align:center; padding:40px 10px; }
+
+        footer.small-note { margin-top:14px; opacity:0.7; font-size:13px; }
+
+        /* Responsive */
+        @media (max-width:900px) {
+            .app { grid-template-columns: 1fr; }
+            nav { border-right:none; display:flex; gap:12px; overflow:auto; padding:14px; }
+            .stories-list { display:none; } /* keep it simple on mobile */
+        }
+    </style>
+</head>
+<body>
+
+<div class="app">
+
+    <!-- NAV (LEFT) -->
+    <nav>
+        <div class="brand"><span class="dot"></span> Mon Coin Histoires</div>
+
+        <button class="nav-btn" id="nav-histoires">📚 Histoires</button>
+        <button class="nav-btn" id="nav-ajouter">➕ Ajouter</button>
+        <button class="nav-btn" id="nav-a-propos">ℹ️ À propos</button>
+
+        <div class="upload-area">
+            <input type="file" id="file-input" accept=".txt" hidden>
+            <button id="upload-btn" class="bouton-primaire">Importer une histoire (.txt)</button>
+            <div class="small">Les histoires sont sauvegardées localement sur ton navigateur.</div>
+        </div>
+
+        <div class="list-title">Toutes les histoires (locale)</div>
+        <div class="stories-list" id="stories-list"></div>
+
+        <div style="margin-top:10px;">
+            <button id="clear-all" class="icon-btn" style="width:100%;">Supprimer tout (local)</button>
+        </div>
+
+    </nav>
+
+    <!-- MAIN -->
+    <main class="content">
+        <header class="top">
+            <h1 id="page-title">Histoires</h1>
+            <div class="controls">
+                <input id="search" class="search" placeholder="Rechercher par nom..." />
+            </div>
+        </header>
+
+        <section class="reader" id="reader">
+            <div id="reader-inner" class="empty">
+                Aucune histoire sélectionnée. Clique sur <strong>Importer</strong> ou choisis une histoire dans la liste.
+            </div>
+        </section>
+
+        <footer class="small-note">Stockage : <strong>localStorage</strong> — visible uniquement sur ce navigateur.</footer>
+    </main>
+
+</div>
+
+<script>
+/* ====== MODE LOCALE: stocker les histoires dans localStorage ======
+   Structure stockée: key "histories_local"
+   valeur = JSON.stringify(array of { id, name, content, createdAt })
+*/
+
+const LS_KEY = "histories_local_v1";
+
+// Elements
+const uploadBtn = document.getElementById("upload-btn");
+const fileInput = document.getElementById("file-input");
+const storiesList = document.getElementById("stories-list");
+const readerInner = document.getElementById("reader-inner");
+const searchInput = document.getElementById("search");
+const clearAllBtn = document.getElementById("clear-all");
+
+// nav
+document.getElementById("nav-histoires").addEventListener("click", () => window.scrollTo({top:0, behavior:"smooth"}));
+document.getElementById("nav-ajouter").addEventListener("click", () => uploadBtn.click());
+document.getElementById("nav-a-propos").addEventListener("click", () => {
+    alert("Mon Coin Histoires — version locale. Les histoires sont sauvegardées sur ton navigateur (localStorage).");
+});
+
+// helpers
+function loadHistories() {
+    try {
+        const raw = localStorage.getItem(LS_KEY);
+        return raw ? JSON.parse(raw) : [];
+    } catch (e) {
+        console.error("Erreur parse localStorage:", e);
+        return [];
+    }
+}
+
+function saveHistories(arr) {
+    localStorage.setItem(LS_KEY, JSON.stringify(arr));
+}
+
+function makeId() {
+    return 'h_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2,8);
+}
+
+/* RENDER list */
+function renderList(filter = "") {
+    const arr = loadHistories();
+    const q = filter.trim().toLowerCase();
+    storiesList.innerHTML = "";
+
+    if (arr.length === 0) {
+        storiesList.innerHTML = "<div class='empty' style='color:#ddd; padding:14px;'>Aucune histoire enregistrée.</div>";
+        return;
+    }
+
+    arr
+      .filter(s => s.name.toLowerCase().includes(q) || s.content.toLowerCase().includes(q))
+      .sort((a,b) => b.createdAt - a.createdAt)
+      .forEach(st => {
+        const item = document.createElement("div");
+        item.className = "story-item";
+
+        const meta = document.createElement("div");
+        meta.className = "story-meta";
+        meta.innerHTML = "<div class='story-name'>"+escapeHtml(st.name)+"</div>"
+                       + "<div class='story-time'>"+new Date(st.createdAt).toLocaleString()+"</div>";
+
+        const actions = document.createElement("div");
+        actions.className = "story-actions";
+
+        const viewBtn = document.createElement("button");
+        viewBtn.className = "icon-btn";
+        viewBtn.title = "Afficher";
+        viewBtn.innerText = "Voir";
+        viewBtn.onclick = () => viewStory(st.id);
+
+        const dlBtn = document.createElement("button");
+        dlBtn.className = "icon-btn";
+        dlBtn.title = "Télécharger";
+        dlBtn.innerText = "DL";
+        dlBtn.onclick = () => downloadStory(st.id);
+
+        const delBtn = document.createElement("button");
+        delBtn.className = "icon-btn";
+        delBtn.title = "Supprimer";
+        delBtn.innerText = "Suppr";
+        delBtn.onclick = () => {
+            if (confirm("Supprimer définitivement cette histoire ?")) {
+                deleteStory(st.id);
+            }
+        };
+
+        actions.appendChild(viewBtn);
+        actions.appendChild(dlBtn);
+        actions.appendChild(delBtn);
+
+        item.appendChild(meta);
+        item.appendChild(actions);
+        storiesList.appendChild(item);
+    });
+
+    if (storiesList.children.length === 0) {
+        storiesList.innerHTML = "<div class='empty' style='color:#ddd; padding:14px;'>Aucune histoire correspondante.</div>";
+    }
+}
+
+/* VIEW story */
+function viewStory(id) {
+    const arr = loadHistories();
+    const st = arr.find(x => x.id === id);
+    if (!st) return alert("Introuvable.");
+    readerInner.innerHTML = `<h2>📖 ${escapeHtml(st.name)}</h2><pre>${escapeHtml(st.content)}</pre>`;
+}
+
+/* DELETE story */
+function deleteStory(id) {
+    let arr = loadHistories();
+    arr = arr.filter(x => x.id !== id);
+    saveHistories(arr);
+    renderList(searchInput.value);
+    readerInner.innerHTML = "<div class='empty'>Histoire supprimée. Choisis une autre ou importe-en une nouvelle.</div>";
+}
+
+/* DOWNLOAD */
+function downloadStory(id) {
+    const arr = loadHistories();
+    const st = arr.find(x => x.id === id);
+    if (!st) return;
+    const blob = new Blob([st.content], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = st.name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+}
+
+/* CLEAR ALL */
+clearAllBtn.addEventListener("click", () => {
+    if (!confirm("Supprimer TOUTES les histoires stockées localement ?")) return;
+    localStorage.removeItem(LS_KEY);
+    renderList();
+    readerInner.innerHTML = "<div class='empty'>Aucune histoire sélectionnée.</div>";
+});
+
+/* UPLOAD handling */
+uploadBtn.addEventListener("click", () => fileInput.click());
+fileInput.addEventListener("change", (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    if (!file.name.toLowerCase().endsWith(".txt")) {
+        alert("Seuls les fichiers .txt sont acceptés.");
+        fileInput.value = "";
+        return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+        const content = ev.target.result.replace(/\r\n/g, "\n");
+        const hist = {
+            id: makeId(),
+            name: file.name,
+            content: content,
+            createdAt: Date.now()
+        };
+        const arr = loadHistories();
+        arr.push(hist);
+        saveHistories(arr);
+        renderList(searchInput.value);
+        viewStory(hist.id);
+
+        // reset input
+        fileInput.value = "";
+    };
+    reader.readAsText(file, "utf-8");
+});
+
+/* SEARCH */
+searchInput.addEventListener("input", () => renderList(searchInput.value));
+
+/* Utilities */
+function escapeHtml(str) {
+    if (!str) return "";
+    return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+}
+
+/* Initial render */
+renderList();
+</script>
+</body>
+</html>
